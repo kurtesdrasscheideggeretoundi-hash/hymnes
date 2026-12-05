@@ -1,0 +1,199 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b5d1e"><link rel="icon" href="icone-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Hymnes et Louanges - By Scheidek</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--v:#0b5d1e;--j:#ffd800;--fond:#e8eae4;--carte:#fff;--t:#17200f}
+body.nuit{--fond:#111510;--carte:#1d241b;--t:#e9ede4}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Roboto,system-ui,sans-serif;background:var(--fond);color:var(--t);user-select:none;overscroll-behavior:none}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:700px;margin:auto}
+header,nav{background:var(--v);color:#fff;display:flex;align-items:center;flex:none}
+header{height:56px;padding:0 4px;box-shadow:0 2px 6px #0004}header h1{flex:1;font-size:1.2rem;font-weight:500;margin:0 8px;white-space:nowrap;overflow:hidden}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;min-height:44px}
+header button,nav button{color:#fff;font-size:1.4rem;min-width:48px}nav{justify-content:space-around;height:56px}nav .actif{color:var(--j)}
+section{flex:1;min-height:0;overflow-y:auto;display:none}section.vu{display:block}#chant.vu{display:flex;flex-direction:column;overflow:hidden}
+.saisie{display:flex;gap:12px;padding:20px 20px 8px}.saisie input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--v);background:none;font-size:1.2rem;outline:0;border-radius:0}
+.go{background:var(--v);color:#fff;border-radius:10px;padding:0 18px;font-weight:700;box-shadow:0 2px 5px #0004}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px}.tuiles button{background:var(--v);color:#fff;border-radius:16px;height:130px;font-weight:700;box-shadow:0 3px 8px #0004}.tuiles i{display:block;font-style:normal;font-size:2.8rem;color:var(--j)}
+.logo{display:block;margin:0 auto;width:130px}.pied{text-align:center;font-size:.85rem;opacity:.7;margin:8px}
+.ligne{display:flex;align-items:center;gap:12px;background:var(--carte);padding:8px 14px;border-bottom:1px solid #8884}.ligne b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center}
+.ligne span{flex:1}.ligne.on{border-left:6px solid var(--j);font-weight:700}
+summary{background:var(--carte);padding:16px;font-weight:700;border-bottom:1px solid #8886;font-size:1.1rem}
+#tc{text-align:center;color:var(--v);margin:6px 8px;font-size:1.05rem}body.nuit #tc{color:var(--j)}
+#pages{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.page{flex:0 0 100%;height:100%;overflow:auto;scroll-snap-align:start;scroll-snap-stop:always;display:flex;background:#fff;color:#222}
+.page img{width:100%;height:100%;object-fit:contain;margin:auto}.page.zoom{overscroll-behavior:contain}.page.zoom img{flex:none}
+.page p{margin:auto;padding:20px;text-align:center}#ind{text-align:center;font-size:.85rem;padding:2px}
+.barre{display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--carte);flex:none}.barre input{flex:1;accent-color:var(--v);min-width:0}
+.cmd{justify-content:space-around}.cmd button{font-size:1.35rem;min-width:44px}#play{background:var(--v);color:#fff;border-radius:50%;width:52px;height:52px}
+#reglages{background:var(--carte);padding:6px 12px;flex:none}#reglages label{display:inline-block;margin:6px 10px 6px 0}
+.choix{display:flex;gap:8px;padding:6px 20px;align-items:center;flex-wrap:wrap}.choix button{border:2px solid var(--v);border-radius:20px;padding:0 16px}.choix button.on{background:var(--v);color:#fff}
+#splash{text-align:center;position:fixed;inset:0;z-index:9;background:var(--v);color:var(--j);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.6rem}#splash img{width:70%;max-width:300px}
+#msg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:8;width:max-content;max-width:90%}
+*{touch-action:pan-x pan-y}input[type=range]{touch-action:none}
+#verrou{position:fixed;inset:0;z-index:10;background:var(--v);color:var(--j);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:1.3rem;padding:20px}
+#verrou img{width:55%;max-width:240px}#verrou[hidden],#forme[hidden]{display:none}#forme{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px}
+#forme input,#forme button{background:#fff;color:#17200f;border:0;border-radius:10px;padding:10px}#forme button{background:var(--j);font-weight:700}#info{font-size:1rem}progress{width:80%;max-width:300px}
+</style></head><body><div id="msg"></div>
+<div id="verrou"><img alt="" src="icone-512.png"><p>Hymnes et Louanges<br><span id="signature">By Scheidek</span></p><p id="info">Préparation…</p><progress id="barre" max="1" value="0"></progress>
+<form id="forme" hidden><input type="password" id="mdp" placeholder="Mot de passe" autocomplete="current-password"><button>Entrer</button></form></div>
+<div id="app"><header><button id="retour" aria-label="Retour">←</button><h1 id="titre"></h1><button id="nuit" aria-label="Mode nuit">◐</button></header>
+<section id="accueil"><div class="saisie"><input id="num" inputmode="numeric" placeholder="Entrer un numéro"><button class="go" id="ok">GO ›</button></div>
+<div class="tuiles"><button data-v="favoris"><i>♡</i>Favoris</button><button data-v="sommaire"><i>A↓</i>Sommaire</button><button data-v="recherche"><i>⌕</i>Recherche</button><button data-v="cantiques"><i>☰</i>Cantiques</button><button data-v="playlist"><i>♫</i>Playlist</button><button data-v="apropos"><i>ⓘ</i>À propos</button></div></section>
+<section id="favoris"></section><section id="sommaire"></section><section id="cantiques"></section>
+<section id="recherche"><div class="saisie"><input id="q" placeholder="Titre ou numéro"></div><div id="res"></div></section>
+<section id="playlist"><div class="saisie"><input id="pn" inputmode="numeric" placeholder="Numéro à ajouter"><button class="go" id="pa">Ajouter</button></div>
+<div class="choix">Répéter chaque chant<button data-r="1">1 fois</button><button data-r="2">2 fois</button><button data-r="3">3 fois</button></div>
+<div class="choix"><button id="boucle">⟳ Liste en boucle</button><button class="go" id="lancer">▶ Lancer</button></div><div id="liste"></div></section>
+<section id="apropos"><img class="logo" alt="" src="icone-512.png"><p class="pied">Hymnes et Louanges<br>By Scheidek<br><br><span id="etathl"></span></p><div class="choix" style="justify-content:center"><button id="installer" hidden>Installer l'application</button><button id="verrouiller">Verrouiller</button></div></section>
+<section id="chant"><h2 id="tc"></h2><div id="pages"></div><div id="ind"></div>
+<div id="reglages" hidden><div id="voix"></div><div class="barre">Vitesse<input type="range" id="vit" min="60" max="140" value="100" step="5"><span id="pc">100 %</span></div></div>
+<div class="barre"><span id="t1">0:00</span><input type="range" id="prog" min="0" max="1" step="0.1" value="0"><span id="t2">0:00</span></div>
+<div class="barre cmd"><button id="prec" aria-label="Chant précédent">‹</button><button id="zoom" aria-label="Agrandir">⊕</button><button id="coeur" aria-label="Favori">♡</button><button id="play" aria-label="Écouter">▶</button><button id="add" aria-label="Ajouter à la playlist">♫+</button><button id="reg" aria-label="Voix et vitesse">⚙</button><button id="suiv" aria-label="Chant suivant">›</button></div></section>
+<nav><button data-v="accueil" aria-label="Accueil">⌂</button><button data-v="sommaire" aria-label="Sommaire">A↓</button><button data-v="recherche" aria-label="Recherche">⌕</button><button data-v="favoris" aria-label="Favoris">♡</button><button data-v="playlist" aria-label="Playlist">♫</button></nav></div><script>
+let INDEX={}, DATA={}, FICHIERS={}, CLE=null;
+const $=i=>document.getElementById(i), NOMS=['Soprano','Alto','Ténor','Basse'];
+function lireMidi(d){
+ let p=14;const div=d[12]*256+d[13],tempos=[],pistes=[];
+ const u32=()=>(d[p++]<<24|d[p++]<<16|d[p++]<<8|d[p++])>>>0, vl=()=>{let v=0,b;do{b=d[p++];v=v<<7|b&127}while(b&128);return v};
+ while(p<d.length){p+=4;const len=u32(),fin=p+len;let t=0,st=0;const notes=[],ouv={};let nom='';
+  while(p<fin){t+=vl();if(d[p]&128)st=d[p++];
+   if(st==255){const type=d[p++],l=vl();if(type==3)nom=new TextDecoder('latin1').decode(d.slice(p,p+l));if(type==81)tempos.push([t,(d[p]<<16|d[p+1]<<8|d[p+2])/1e6]);p+=l}
+   else if(st==240||st==247){const l=vl();p+=l}
+   else{const h=st&240,a=d[p++],b=(h==192||h==208)?0:d[p++];
+    if(h==144&&b)(ouv[a]=ouv[a]||[]).push(t);else if(h==128||h==144){const s=ouv[a]&&ouv[a].shift();if(s!=null)notes.push([a,s,t])}}}
+  p=fin;if(notes.length){notes.nom=nom;pistes.push(notes)}}
+ tempos.sort((a,b)=>a[0]-b[0]);
+ const sec=t=>{let s=0,prec=0,v=.5;for(const [tt,tv] of tempos){if(tt>=t)break;s+=(tt-prec)/div*v;prec=tt;v=tv}return s+(t-prec)/div*v};
+ return pistes.map(n=>{const x=n.map(([h,a,b])=>[h,sec(a),sec(b)]);x.nom=n.nom;return x});
+}
+
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}, garder=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let liste=lire('pl',[]),fav=lire('fav',[]),rep=lire('rep',1),boucle=lire('boucle',false);
+const chemin=['accueil'], HIST=location.protocol!='about:';
+let ctx,gains=[],oscs=[],courant=null,pistes=[],duree=0,pos=0,base=0,t0=0,timer,mode=false,rang=0,fois=1,vue='accueil',mt;
+const actif=[], vit=()=>$('vit').value/100, mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function msg(t){$('msg').textContent=t;$('msg').style.display='block';clearTimeout(mt);mt=setTimeout(()=>$('msg').style.display='none',2200)}
+function couper(){clearInterval(timer);oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];gains.forEach(g=>g.disconnect());gains=[];$('play').textContent='▶'}
+function position(){return oscs.length?Math.min(duree,Math.max(base,base+(ctx.currentTime-t0)*vit())):pos}
+function montrer(){const p=position();$('prog').value=p;$('t1').textContent=mmss(p/vit());$('t2').textContent=mmss(duree/vit())}
+function pause(){pos=position();couper();montrer()}
+function stop(){couper();mode=false;pos=0;montrer();entete()}
+function jouer(){
+ couper();if(!pistes.length)return;ctx=ctx||new AudioContext();ctx.resume();const v=vit();base=pos;t0=ctx.currentTime+.1;
+ pistes.forEach((notes,i)=>{const g=ctx.createGain();g.gain.value=actif[i]!==false?.12:0;g.connect(ctx.destination);gains[i]=g;
+  for(const [h,a,b] of notes){if(b<=base+.05)continue;const o=ctx.createOscillator(),e=ctx.createGain(),s=t0+Math.max(0,a-base)/v,f=t0+(b-base)/v;o.type='triangle';o.frequency.value=440*2**((h-69)/12);
+   e.gain.setValueAtTime(0,s);e.gain.linearRampToValueAtTime(1,s+.03);e.gain.setValueAtTime(1,Math.max(s+.03,f-.05));e.gain.linearRampToValueAtTime(0,Math.max(s+.04,f));
+   o.connect(e).connect(g);o.start(s);o.stop(f+.05);oscs.push(o)}});
+ $('play').textContent='❚❚';entete();
+ timer=setInterval(()=>{montrer();if(ctx.currentTime<t0+(duree-base)/v+.8)return;couper();pos=0;montrer();if(!mode)return;
+  if(fois<rep){fois++;jouer()}else avancer()},200);
+}
+async function avancer(){rang++;if(rang>=liste.length){if(!boucle){stop();msg('Playlist terminée');return}rang=0}fois=1;aller('chant/'+liste[rang],true);if(await charger(liste[rang]))jouer()}
+function entete(){const T={accueil:'Accueil',favoris:'Favoris',sommaire:'Table alphabétique',cantiques:'Cantiques',recherche:'Recherche',playlist:'Ma playlist',apropos:'À propos',chant:'Cantique '+courant};
+ $('titre').textContent=vue=='chant'&&mode?'Playlist '+(rang+1)+'/'+liste.length+' · fois '+fois+'/'+rep:T[vue]}
+let demande=0,urls=[];
+async function charger(n){couper();courant=n;pos=0;pistes=[];duree=0;const moi=++demande;
+ $('tc').textContent=n+' - '+INDEX[n];$('coeur').textContent=fav.includes(n)?'♥':'♡';$('pages').innerHTML='';$('zoom').textContent='⊕';montrer();entete();
+ const c=DATA[n],[m,...imgs]=await Promise.all([ouvrirFichier(c.m),...c.p.map(ouvrirFichier)]).catch(e=>{msg('Fichier illisible : reconnectez-vous une fois à internet');return []});
+ if(moi!=demande||!m)return false;
+ urls.forEach(URL.revokeObjectURL);urls=imgs.map(x=>URL.createObjectURL(new Blob([x],{type:'image/webp'})));
+ pistes=lireMidi(m);duree=Math.max(0,...pistes.flatMap(p=>p.map(x=>x[2])));$('prog').max=duree||1;voix();
+ $('pages').innerHTML=urls.map(u=>'<div class="page"><img alt="partition" src="'+u+'"></div>').join('');$('pages').scrollLeft=0;indic();montrer();return true}
+function voix(){const noms=pistes.map((p,i)=>p.nom||NOMS[i]||'Voix '+(i+1)),el=$('voix');if(el.dataset.n==noms.join())return;el.dataset.n=noms.join();el.innerHTML='';actif.length=0;
+ noms.forEach((nom,i)=>{actif[i]=true;const l=document.createElement('label');l.innerHTML='<input type="checkbox" checked> ';l.append(nom);l.firstChild.onchange=e=>{actif[i]=e.target.checked;if(gains[i])gains[i].gain.value=actif[i]?.12:0};el.append(l)})}
+function indic(){const x=DATA[courant]&&DATA[courant].p.length,w=$('pages').clientWidth||1,i=Math.round($('pages').scrollLeft/w)+1;$('ind').textContent=x>1?'Page '+i+' / '+x+'  ‹ glissez ›':''}
+function ligne(n,extra){const d=document.createElement('div');d.className='ligne';d.innerHTML='<b>'+n+'</b><span></span>';d.children[1].textContent=INDEX[n];d.onclick=()=>ouvrir(n);if(extra)d.append(extra);return d}
+function remplir(el,nums,vide){el.innerHTML='';nums.forEach(n=>el.append(ligne(n)));if(!nums.length)el.innerHTML='<p class="pied">'+vide+'</p>'}
+const simple=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function dessinerListe(){const el=$('liste');el.innerHTML='';liste.forEach((n,i)=>{const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Retirer');
+  b.onclick=e=>{e.stopPropagation();liste.splice(i,1);garder('pl',liste);dessinerListe()};const l=ligne(n,b);if(mode&&i==rang)l.classList.add('on');el.append(l)});
+ if(!liste.length)el.innerHTML='<p class="pied">La playlist est vide. Ajoutez un numéro ci-dessus.</p>';
+ document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r==rep));$('boucle').classList.toggle('on',boucle)}
+function afficher(){const [v,n]=chemin.at(-1).split('/');vue=$(v)?v:'accueil';
+ if(vue!='chant')stop();
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('vu',s.id==vue));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('actif',b.dataset.v==vue));
+ if(vue=='chant'&&+n!=courant&&!mode)charger(+n);
+ if(vue=='favoris')remplir($('favoris'),fav,'Aucun favori. Touchez ♡ sur un chant.');
+ if(vue=='playlist')dessinerListe();
+ if(vue=='cantiques'&&!$('cantiques').children.length)remplir($('cantiques'),Object.keys(INDEX).map(Number));
+ if(vue=='sommaire'&&!$('sommaire').children.length){const g={};Object.keys(INDEX).forEach(k=>{const l=(simple(INDEX[k]).match(/[a-z]/)||['#'])[0].toUpperCase();(g[l]=g[l]||[]).push(+k)});
+  Object.keys(g).sort().forEach(l=>{const d=document.createElement('details');d.innerHTML='<summary>'+l+'</summary>';g[l].sort((a,b)=>simple(INDEX[a]).localeCompare(simple(INDEX[b]))).forEach(k=>d.append(ligne(k)));$('sommaire').append(d)})}
+ $('retour').style.visibility=vue=='accueil'?'hidden':'visible';entete()}
+function aller(h,remplacer){if(chemin.at(-1)!=h){if(remplacer)chemin[chemin.length-1]=h;else{chemin.push(h);if(HIST)try{history.pushState(null,'')}catch(e){}}}afficher()}
+function reculer(){if(chemin.length>1){chemin.pop();afficher()}}
+function ouvrir(n){if(!INDEX[n]){msg('Entrez un numéro de 1 à 654');return}stop();aller('chant/'+n)}
+addEventListener('popstate',reculer);
+$('retour').onclick=()=>{if(HIST&&history.length>1&&chemin.length>1)history.back();else reculer()};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>aller(b.dataset.v));
+$('nuit').onclick=()=>document.body.classList.toggle('nuit');
+$('ok').onclick=()=>ouvrir(+$('num').value);$('num').onkeydown=e=>{if(e.key=='Enter')$('ok').onclick()};
+$('q').oninput=()=>{const q=simple($('q').value.trim());remplir($('res'),q?Object.keys(INDEX).map(Number).filter(n=>String(n)==q||simple(INDEX[n]).includes(q)).slice(0,60):[],q?'Aucun résultat':'')};
+function ajouter(n){if(!INDEX[n])return msg('Numéro introuvable');liste.push(n);garder('pl',liste);msg('Chant '+n+' ajouté à la playlist ('+liste.length+')')}
+$('add').onclick=()=>ajouter(courant);$('pa').onclick=()=>{ajouter(+$('pn').value);$('pn').value='';dessinerListe()};$('pn').onkeydown=e=>{if(e.key=='Enter')$('pa').onclick()};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rep=+b.dataset.r;garder('rep',rep);dessinerListe()});
+$('boucle').onclick=()=>{boucle=!boucle;garder('boucle',boucle);dessinerListe()};
+$('lancer').onclick=()=>{if(!liste.length)return msg('Ajoutez d\'abord un chant');ctx=ctx||new AudioContext();ctx.resume();mode=true;rang=0;fois=1;aller('chant/'+liste[0]);charger(liste[0]).then(ok=>ok&&mode&&jouer())};
+$('play').onclick=()=>{if(!pistes.length)return;oscs.length?pause():jouer()};
+$('prog').oninput=()=>{const p=+$('prog').value,joue=oscs.length;couper();pos=p;montrer();if(joue)jouer()};
+function voisin(d){if(mode){rang=(rang+d+liste.length)%liste.length;fois=1;aller('chant/'+liste[rang],true);charger(liste[rang]).then(ok=>ok&&mode&&jouer());return}
+ const n=courant+d;if(INDEX[n]){aller('chant/'+n,true)}}
+$('prec').onclick=()=>voisin(-1);$('suiv').onclick=()=>voisin(1);
+// zoom de la partition seule : les barres restent fixes
+function zoomer(p,z,cx,cy){const im=p.querySelector('img');if(!im)return;z=Math.min(4,Math.max(1,z));const a=p.z||1,r=p.getBoundingClientRect();
+ cx=cx==null?p.clientWidth/2:cx-r.left;cy=cy==null?p.clientHeight/2:cy-r.top;
+ const avant=im.getBoundingClientRect(),fx=(cx+r.left-avant.left)/a,fy=(cy+r.top-avant.top)/a;
+ p.z=z;if(z<1.02){p.z=1;p.classList.remove('zoom');im.style.width=im.style.height=im.style.margin='';p.scrollTo(0,0);$('pages').style.overflowX=''}
+ else{const k=im.naturalWidth/im.naturalHeight,l=Math.min(p.clientWidth,p.clientHeight*k)*z;p.classList.add('zoom');im.style.width=l+'px';im.style.height=l/k+'px';im.style.margin='auto';
+  const apres=im.getBoundingClientRect();p.scrollLeft+=apres.left+fx*z-r.left-cx;p.scrollTop+=apres.top+fy*z-r.top-cy}
+ $('zoom').textContent=p.z>1?'⊖':'⊕'}
+const pageVue=()=>document.querySelectorAll('.page')[Math.round($('pages').scrollLeft/($('pages').clientWidth||1))];
+$('zoom').onclick=()=>{const p=pageVue();if(p)zoomer(p,p.z>1?1:2.2)};
+let pince=null,tape=0;const ecart=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+$('pages').addEventListener('touchstart',e=>{if(e.touches.length==2){const p=pageVue();pince={p,d:ecart(e.touches),z:p.z||1};e.preventDefault()}},{passive:false});
+$('pages').addEventListener('touchmove',e=>{if(!pince||e.touches.length<2)return;e.preventDefault();const t=e.touches;zoomer(pince.p,pince.z*ecart(t)/pince.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)},{passive:false});
+$('pages').addEventListener('touchend',e=>{if(e.touches.length<2)pince=null});
+$('pages').addEventListener('dblclick',e=>{const p=pageVue();if(p)zoomer(p,p.z>1?1:2.2,e.clientX,e.clientY)});
+for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault());
+$('coeur').onclick=()=>{fav=fav.includes(courant)?fav.filter(n=>n!=courant):[...fav,courant];garder('fav',fav);$('coeur').textContent=fav.includes(courant)?'♥':'♡'};
+$('reg').onclick=()=>$('reglages').hidden=!$('reglages').hidden;$('pages').onscroll=()=>{indic();const p=pageVue();if(p)$('zoom').textContent=p.z>1?'⊖':'⊕'};
+let ancienne=1;$('vit').oninput=()=>{const joue=oscs.length;if(joue){pos=base+Math.max(0,ctx.currentTime-t0)*ancienne;couper()}ancienne=vit();$('pc').textContent=$('vit').value+' %';montrer();if(joue)jouer()};
+// ---- ouverture protégée et mode hors ligne ----
+const PAQUETS=["paquet-1.bin", "paquet-2.bin", "paquet-3.bin", "paquet-4.bin", "paquet-5.bin", "paquet-6.bin"], DONNEES='hl-donnees-37ad1409bb';
+const texte=new TextEncoder(), b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)), signe=()=>texte.encode($('signature').textContent);
+const blobs={};
+async function brut(nom){if(!blobs[nom]){const c=await caches.open(DONNEES);let r=await c.match(nom);if(!r){await c.add(nom);r=await c.match(nom)}blobs[nom]=await r.blob()}return blobs[nom]}
+const dechiffrer=async(buf,cle)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:signe()},cle,buf.slice(12)));
+async function ouvrirFichier(id){const [p,debut,long]=FICHIERS[id];return dechiffrer(new Uint8Array(await (await brut(PAQUETS[p])).slice(debut,debut+long).arrayBuffer()),CLE)}
+function ouvrirBase(){return new Promise((ok,ko)=>{const r=indexedDB.open('hl',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=ko})}
+async function memoire(mode,val){try{const db=await ouvrirBase();return await new Promise(ok=>{const s=db.transaction('k','readwrite').objectStore('k');const q=mode=='lire'?s.get('cle'):mode=='ecrire'?s.put(val,'cle'):s.delete('cle');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function entrer(cle){const index=new Uint8Array(await (await brut('index2.bin')).arrayBuffer());const j=JSON.parse(new TextDecoder().decode(await dechiffrer(index,cle)));
+ CLE=cle;INDEX=j.titres;DATA=j.chants;FICHIERS=j.fichiers;$('verrou').hidden=true;afficher()}
+async function deverrouiller(mdp){
+ let r;try{r=await fetch('cle.json',{cache:'no-store'});if(!r.ok)throw 0}catch(e){r=await caches.match('cle.json')}
+ if(!r||!r.ok)throw new Error('cle');const k=await r.clone().json();try{await (await caches.open(DONNEES)).put('cle.json',r)}catch(e){}
+ const m=await crypto.subtle.importKey('raw',texte.encode(mdp),'PBKDF2',false,['deriveKey']);
+ const e=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(k.sel),iterations:k.tours},m,{name:'AES-GCM',length:256},false,['decrypt']);
+ const brute=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(k.iv)},e,b64(k.cle));
+ return crypto.subtle.importKey('raw',brute,'AES-GCM',false,['decrypt'])}
+$('forme').onsubmit=async ev=>{ev.preventDefault();$('info').textContent='Vérification…';
+ try{const cle=await deverrouiller($('mdp').value);await entrer(cle);await memoire('ecrire',cle);$('mdp').value=''}
+ catch(e){$('info').textContent=e.message=='cle'?'Le fichier cle.json est absent : créez votre mot de passe puis ajoutez-le sur GitHub.':'Mot de passe incorrect'}};
+async function demarrer(){
+ if(!window.caches||!window.crypto||!crypto.subtle){$('info').textContent='Ouvrez l\'application depuis son adresse https dans Chrome.';return}
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ try{navigator.storage.persist()}catch(e){}
+ const tous=['index2.bin',...PAQUETS],c=await caches.open(DONNEES);
+ try{for(let i=0;i<tous.length;i++){$('info').textContent='Téléchargement pour le hors ligne : '+(i+1)+' / '+tous.length;if(!await c.match(tous[i]))await c.add(tous[i]);$('barre').value=(i+1)/tous.length}}
+ catch(e){$('info').textContent='Téléchargement interrompu. Vérifiez internet puis rouvrez l\'application.';return}
+ for(const n of await caches.keys())if(n.startsWith('hl-donnees-')&&n!=DONNEES)await caches.delete(n);
+ $('barre').hidden=true;$('etathl').textContent='✔ Prête pour une utilisation hors ligne';
+ const cle=await memoire('lire');if(cle){try{await entrer(cle);return}catch(e){await memoire('effacer')}}
+ $('info').textContent='✔ Prête hors ligne. Entrez votre mot de passe.';$('forme').hidden=false}
+let invite;addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;$('installer').hidden=false});
+$('installer').onclick=()=>{invite&&invite.prompt();$('installer').hidden=true};
+$('verrouiller').onclick=async()=>{await memoire('effacer');location.reload()};
+// écran allumé pendant la lecture
+let veille=null;setInterval(async()=>{try{if(oscs.length&&!veille){veille=await navigator.wakeLock.request('screen');veille.onrelease=()=>veille=null}else if(!oscs.length&&veille){await veille.release();veille=null}}catch(e){}},1000);
+demarrer();
+
+</script></body></html>
