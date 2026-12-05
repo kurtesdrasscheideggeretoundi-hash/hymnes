@@ -33,6 +33,24 @@ summary{background:var(--carte);padding:16px;font-weight:700;border-bottom:1px s
 #verrou{position:fixed;inset:0;z-index:10;background:var(--v);color:var(--j);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:1.3rem;padding:20px}
 #verrou img{width:55%;max-width:240px}#verrou[hidden],#forme[hidden]{display:none}#forme{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px}
 #forme input,#forme button{background:#fff;color:#17200f;border:0;border-radius:10px;padding:10px}#forme button{background:var(--j);font-weight:700}#info{font-size:1rem}progress{width:80%;max-width:300px}
+#ret2{display:none}
+@media (orientation:landscape) and (max-height:600px){
+ body.lecture #app{max-width:none;flex-direction:row}
+ body.lecture header,body.lecture nav,body.lecture #tc,body.lecture #reglages,body.lecture #prog,body.lecture .barre:has(#prog){display:none}
+ body.lecture #chant{flex-direction:row;position:relative;min-width:0}
+ body.lecture #pages{min-width:0}
+ body.lecture .page{display:block;overflow:auto}
+ body.lecture .page img{display:block;width:100%;height:auto}
+ body.lecture .page.zoom img{margin:0!important}
+ body.lecture .cmd{order:2;flex-direction:column;width:54px;padding:0;justify-content:space-evenly}
+ body.lecture .cmd #coeur,body.lecture .cmd #add,body.lecture .cmd #reg{display:none}
+ body.lecture .cmd button{min-height:40px;min-width:44px}
+ body.lecture #play{width:44px;height:44px}
+ body.lecture #ret2{display:block}
+ body.lecture #ind{position:absolute;left:6px;bottom:4px;background:#000a;color:#fff;border-radius:10px;padding:2px 8px;font-size:.75rem;pointer-events:none}
+ body.lecture #ind:empty{display:none}
+}
+#tc{display:none}
 </style></head><body><div id="msg"></div>
 <div id="verrou"><img alt="" src="icone-512.png"><p>Hymnes et Louanges<br><span id="signature">By Scheidek</span></p><p id="info">Préparation…</p><progress id="barre" max="1" value="0"></progress>
 <form id="forme" hidden><input type="password" id="mdp" placeholder="Mot de passe" autocomplete="current-password"><button>Entrer</button></form></div>
@@ -48,7 +66,7 @@ summary{background:var(--carte);padding:16px;font-weight:700;border-bottom:1px s
 <section id="chant"><h2 id="tc"></h2><div id="pages"></div><div id="ind"></div>
 <div id="reglages" hidden><div id="voix"></div><div class="barre">Vitesse<input type="range" id="vit" min="60" max="140" value="100" step="5"><span id="pc">100 %</span></div></div>
 <div class="barre"><span id="t1">0:00</span><input type="range" id="prog" min="0" max="1" step="0.1" value="0"><span id="t2">0:00</span></div>
-<div class="barre cmd"><button id="prec" aria-label="Chant précédent">‹</button><button id="zoom" aria-label="Agrandir">⊕</button><button id="coeur" aria-label="Favori">♡</button><button id="play" aria-label="Écouter">▶</button><button id="add" aria-label="Ajouter à la playlist">♫+</button><button id="reg" aria-label="Voix et vitesse">⚙</button><button id="suiv" aria-label="Chant suivant">›</button></div></section>
+<div class="barre cmd"><button id="ret2" aria-label="Retour">←</button><button id="prec" aria-label="Chant précédent">‹</button><button id="zoom" aria-label="Agrandir">⊕</button><button id="coeur" aria-label="Favori">♡</button><button id="play" aria-label="Écouter">▶</button><button id="add" aria-label="Ajouter à la playlist">♫+</button><button id="reg" aria-label="Voix et vitesse">⚙</button><button id="suiv" aria-label="Chant suivant">›</button></div></section>
 <nav><button data-v="accueil" aria-label="Accueil">⌂</button><button data-v="sommaire" aria-label="Sommaire">A↓</button><button data-v="recherche" aria-label="Recherche">⌕</button><button data-v="favoris" aria-label="Favoris">♡</button><button data-v="playlist" aria-label="Playlist">♫</button></nav></div><script>
 let INDEX={}, DATA={}, FICHIERS={}, CLE=null;
 const $=i=>document.getElementById(i), NOMS=['Soprano','Alto','Ténor','Basse'];
@@ -98,7 +116,7 @@ async function charger(n){couper();courant=n;pos=0;pistes=[];duree=0;const moi=+
  if(moi!=demande||!m)return false;
  urls.forEach(URL.revokeObjectURL);urls=imgs.map(x=>URL.createObjectURL(new Blob([x],{type:'image/webp'})));
  pistes=lireMidi(m);duree=Math.max(0,...pistes.flatMap(p=>p.map(x=>x[2])));$('prog').max=duree||1;voix();
- $('pages').innerHTML=urls.map(u=>'<div class="page"><img alt="partition" src="'+u+'"></div>').join('');$('pages').scrollLeft=0;indic();montrer();return true}
+ $('pages').innerHTML=(pageActuelle=0,urls).map(u=>'<div class="page"><img alt="partition" src="'+u+'"></div>').join('');$('pages').scrollLeft=0;indic();montrer();return true}
 function voix(){const noms=pistes.map((p,i)=>p.nom||NOMS[i]||'Voix '+(i+1)),el=$('voix');if(el.dataset.n==noms.join())return;el.dataset.n=noms.join();el.innerHTML='';actif.length=0;
  noms.forEach((nom,i)=>{actif[i]=true;const l=document.createElement('label');l.innerHTML='<input type="checkbox" checked> ';l.append(nom);l.firstChild.onchange=e=>{actif[i]=e.target.checked;if(gains[i])gains[i].gain.value=actif[i]?.12:0};el.append(l)})}
 function indic(){const x=DATA[courant]&&DATA[courant].p.length,w=$('pages').clientWidth||1,i=Math.round($('pages').scrollLeft/w)+1;$('ind').textContent=x>1?'Page '+i+' / '+x+'  ‹ glissez ›':''}
@@ -118,7 +136,7 @@ function afficher(){const [v,n]=chemin.at(-1).split('/');vue=$(v)?v:'accueil';
  if(vue=='cantiques'&&!$('cantiques').children.length)remplir($('cantiques'),Object.keys(INDEX).map(Number));
  if(vue=='sommaire'&&!$('sommaire').children.length){const g={};Object.keys(INDEX).forEach(k=>{const l=(simple(INDEX[k]).match(/[a-z]/)||['#'])[0].toUpperCase();(g[l]=g[l]||[]).push(+k)});
   Object.keys(g).sort().forEach(l=>{const d=document.createElement('details');d.innerHTML='<summary>'+l+'</summary>';g[l].sort((a,b)=>simple(INDEX[a]).localeCompare(simple(INDEX[b]))).forEach(k=>d.append(ligne(k)));$('sommaire').append(d)})}
- $('retour').style.visibility=vue=='accueil'?'hidden':'visible';entete()}
+ document.body.classList.toggle('lecture',vue=='chant');$('retour').style.visibility=vue=='accueil'?'hidden':'visible';entete()}
 function aller(h,remplacer){if(chemin.at(-1)!=h){if(remplacer)chemin[chemin.length-1]=h;else{chemin.push(h);if(HIST)try{history.pushState(null,'')}catch(e){}}}afficher()}
 function reculer(){if(chemin.length>1){chemin.pop();afficher()}}
 function ouvrir(n){if(!INDEX[n]){msg('Entrez un numéro de 1 à 654');return}stop();aller('chant/'+n)}
@@ -143,9 +161,14 @@ function zoomer(p,z,cx,cy){const im=p.querySelector('img');if(!im)return;z=Math.
  cx=cx==null?p.clientWidth/2:cx-r.left;cy=cy==null?p.clientHeight/2:cy-r.top;
  const avant=im.getBoundingClientRect(),fx=(cx+r.left-avant.left)/a,fy=(cy+r.top-avant.top)/a;
  p.z=z;if(z<1.02){p.z=1;p.classList.remove('zoom');im.style.width=im.style.height=im.style.margin='';p.scrollTo(0,0);$('pages').style.overflowX=''}
- else{const k=im.naturalWidth/im.naturalHeight,l=Math.min(p.clientWidth,p.clientHeight*k)*z;p.classList.add('zoom');im.style.width=l+'px';im.style.height=l/k+'px';im.style.margin='auto';
+ else{const k=im.naturalWidth/im.naturalHeight,l=(paysage()?p.clientWidth:Math.min(p.clientWidth,p.clientHeight*k))*z;p.classList.add('zoom');im.style.width=l+'px';im.style.height=l/k+'px';im.style.margin='auto';
   const apres=im.getBoundingClientRect();p.scrollLeft+=apres.left+fx*z-r.left-cx;p.scrollTop+=apres.top+fy*z-r.top-cy}
  $('zoom').textContent=p.z>1?'⊖':'⊕'}
+function paysage(){return matchMedia('(orientation:landscape) and (max-height:600px)').matches}
+$('ret2').onclick=()=>$('retour').click();
+let rotation;addEventListener('resize',()=>{clearTimeout(rotation);const i=Math.round($('pages').scrollLeft/($('pages').clientWidth||1));
+ rotation=setTimeout(()=>{if(paysage()==etaitPaysage)return;etaitPaysage=paysage();document.querySelectorAll('.page').forEach(p=>{zoomer(p,1);p.scrollTo(0,0)});$('pages').scrollLeft=pageActuelle*$('pages').clientWidth;indic()},200)});
+let etaitPaysage=paysage(),pageActuelle=0;
 const pageVue=()=>document.querySelectorAll('.page')[Math.round($('pages').scrollLeft/($('pages').clientWidth||1))];
 $('zoom').onclick=()=>{const p=pageVue();if(p)zoomer(p,p.z>1?1:2.2)};
 let pince=null,tape=0;const ecart=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -155,7 +178,7 @@ $('pages').addEventListener('touchend',e=>{if(e.touches.length<2)pince=null});
 $('pages').addEventListener('dblclick',e=>{const p=pageVue();if(p)zoomer(p,p.z>1?1:2.2,e.clientX,e.clientY)});
 for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault());
 $('coeur').onclick=()=>{fav=fav.includes(courant)?fav.filter(n=>n!=courant):[...fav,courant];garder('fav',fav);$('coeur').textContent=fav.includes(courant)?'♥':'♡'};
-$('reg').onclick=()=>$('reglages').hidden=!$('reglages').hidden;$('pages').onscroll=()=>{indic();const p=pageVue();if(p)$('zoom').textContent=p.z>1?'⊖':'⊕'};
+$('reg').onclick=()=>$('reglages').hidden=!$('reglages').hidden;$('pages').onscroll=()=>{if(paysage()==etaitPaysage)pageActuelle=Math.round($('pages').scrollLeft/($('pages').clientWidth||1));indic();const p=pageVue();if(p)$('zoom').textContent=p.z>1?'⊖':'⊕'};
 let ancienne=1;$('vit').oninput=()=>{const joue=oscs.length;if(joue){pos=base+Math.max(0,ctx.currentTime-t0)*ancienne;couper()}ancienne=vit();$('pc').textContent=$('vit').value+' %';montrer();if(joue)jouer()};
 // ---- ouverture protégée et mode hors ligne ----
 const PAQUETS=["paquet-1.bin", "paquet-2.bin", "paquet-3.bin", "paquet-4.bin", "paquet-5.bin", "paquet-6.bin"], DONNEES='hl-donnees-37ad1409bb';
